@@ -1,2 +1,1 @@
-﻿{"name":"clawhunt-2774-tools","private":true,"version":"0.1.0"}
-
+{"name":"clawhunt-2774-tools","private":true,"version":"0.1.0","dependencies":{"miniprogram-automator":"^0.13.0"}}

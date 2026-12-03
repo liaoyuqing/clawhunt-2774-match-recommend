@@ -17,4 +17,3 @@ AC4 | recommendation_adopted | 2 | 2 | PASS
 AC4 | adoption_rate | 0.6667 | 0.6667 | PASS
 AC4 | adoption_rate_fraction | '2/3' | '2/3' | PASS
 RESULT: 17/17 checks passed
-EXIT=0

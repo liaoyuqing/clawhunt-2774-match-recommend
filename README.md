@@ -59,13 +59,25 @@ python scripts\report_ac_states.py   # 17 条 AC 状态断言
 python scripts\schema_tables.py      # 打印当前 schema 的表与索引
 ```
 
+### 小程序端到端（miniprogram-automator）
+
+```powershell
+$env:MATCH_E2E_MINIPROGRAM = "1"
+$env:MATCH_E2E_SCHEMA = "match2774_e2e"
+$env:MATCH_API_HOST = "<devtools 与 API 监听主机>"
+$env:MATCH_WS = "ws://<devtools 自动化主机>:9420"
+python -m pytest tests\e2e -q -m e2e
+```
+
+用例会重建 e2e schema、跑迁移、灌合成数据、按需调用 `cli.bat auto --auto-port 9420` 打开 `miniapp/`、起临时 uvicorn、用 automator 断言“确认前 0 条 / 确认后 2 条”，并把截图写入 `docs/evidence/`。未设置 `MATCH_E2E_MINIPROGRAM=1` 时该用例跳过，默认测试集仍为 30 个用例。
+
 ## 证据
 
-`docs/checks/` 下是逐条命令的真实输出与退出码，`docs/checks/README.md` 给出命令、退出码与验收项对应关系。
+`docs/checks/` 下是逐条命令的真实输出与退出码，`docs/evidence/` 是小程序消息中心的确认前后截图，`docs/checks/README.md` 给出命令、退出码与验收项对应关系。
 
 ## 已知限制
 
-- 小程序侧只提供消息中心存储与读接口（`mini_messages` 表 + `/api/mini/*`），未包含小程序前端工程；`miniprogram-automator` 已安装（0.13.0）但未连接开发者工具自动化窗口，探针输出见 `docs/checks/08-miniprogram-scope.log`。
+- 小程序侧是仓库内最小工程 `miniapp/`（消息中心单页，API 基址由 `storage` 注入），端到端由 `miniprogram-automator` 真跑，日志 `docs/checks/10-automator.log`、截图 `docs/evidence/ac2-*.png`；未覆盖小程序发布与真机。
 - 钉钉/短信等外部通道未接入，消息落库即视为已推送（`status=sent`），生产接入真实通道时需替换 `app/services/push.py` 的 `deliver`。
 - 采纳率按“已通过且已推送”计数，`total=0` 时返回 `null` 与 `0/0`，调用方需自行处理空域。
 - 身份头由网关注入，本服务只做格式与角色校验，不做签名验签。

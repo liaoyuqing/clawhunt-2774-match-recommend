@@ -1,0 +1,12 @@
+{
+  "pages": [
+    "pages/messages/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "消息中心",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Match recommendation message center (automation demo)",
+  "projectname": "clawhunt-2774-miniapp",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "./",
+  "setting": {
+    "es6": true,
+    "urlCheck": false,
+    "minified": false,
+    "postcss": true
+  },
+  "libVersion": "3.5.5"
+}

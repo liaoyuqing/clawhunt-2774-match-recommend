@@ -24,8 +24,6 @@ writing requirements to clawhunt_2774_match_recommend.egg-info\requires.txt
 writing top-level names to clawhunt_2774_match_recommend.egg-info\top_level.txt
 reading manifest file 'clawhunt_2774_match_recommend.egg-info\SOURCES.txt'
 writing manifest file 'clawhunt_2774_match_recommend.egg-info\SOURCES.txt'
-warning: sdist: standard file not found: should have one of README, README.rst, README.txt, README.md
-
 running check
 creating clawhunt_2774_match_recommend-0.1.0
 creating clawhunt_2774_match_recommend-0.1.0\app
@@ -35,6 +33,7 @@ creating clawhunt_2774_match_recommend-0.1.0\app\services
 creating clawhunt_2774_match_recommend-0.1.0\clawhunt_2774_match_recommend.egg-info
 creating clawhunt_2774_match_recommend-0.1.0\tests
 copying files to clawhunt_2774_match_recommend-0.1.0...
+copying README.md -> clawhunt_2774_match_recommend-0.1.0
 copying pyproject.toml -> clawhunt_2774_match_recommend-0.1.0
 copying app\__init__.py -> clawhunt_2774_match_recommend-0.1.0\app
 copying app\asgi.py -> clawhunt_2774_match_recommend-0.1.0\app
@@ -156,7 +155,7 @@ running install_egg_info
 Copying clawhunt_2774_match_recommend.egg-info to build\bdist.win-amd64\wheel\.\clawhunt_2774_match_recommend-0.1.0-py3.11.egg-info
 running install_scripts
 creating build\bdist.win-amd64\wheel\clawhunt_2774_match_recommend-0.1.0.dist-info\WHEEL
-creating 'E:\\AI接单\\Clawhunt-4\\delivery\\work\\2774\\repo\\dist\\.tmp-zh2p4ih1\\clawhunt_2774_match_recommend-0.1.0-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+creating 'E:\\AI接单\\Clawhunt-4\\delivery\\work\\2774\\repo\\dist\\.tmp-_qj1kxou\\clawhunt_2774_match_recommend-0.1.0-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
 adding 'app/__init__.py'
 adding 'app/asgi.py'
 adding 'app/config.py'
@@ -184,6 +183,3 @@ adding 'clawhunt_2774_match_recommend-0.1.0.dist-info/top_level.txt'
 adding 'clawhunt_2774_match_recommend-0.1.0.dist-info/RECORD'
 removing build\bdist.win-amd64\wheel
 Successfully built clawhunt_2774_match_recommend-0.1.0.tar.gz and clawhunt_2774_match_recommend-0.1.0-py3-none-any.whl
-EXIT=0
-clawhunt_2774_match_recommend-0.1.0-py3-none-any.whl 19585
-clawhunt_2774_match_recommend-0.1.0.tar.gz 20005

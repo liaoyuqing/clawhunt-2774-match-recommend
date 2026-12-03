@@ -1,0 +1,9 @@
+{
+  "desc": "messages page only",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}
