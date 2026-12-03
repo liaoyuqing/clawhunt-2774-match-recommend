@@ -18,7 +18,7 @@
 | `09-term-scan.log` | `node tools/scan-terms.mjs` | 0 | 正文与仓库无命中的违禁串 |
 | `10-automator.log` | `pytest tests/e2e -q -m e2e`（`MATCH_E2E_MINIPROGRAM=1`，真连开发者工具自动化端口） | 0 | AC2 小程序侧：确认前 0 条、确认后 2 条，截图 `docs/evidence/ac2-before-confirm.png`、`ac2-after-confirm.png` |
 | `12-import.log` | `python -c "import app.services.matching"`（`PYTHONPATH` 指向仓库根） | 0 | 正文内联代码可导入，5 个阈值取自环境变量默认值 |
-| `11-offline.log` | `python scripts/selfcheck_matching.py`（不连库、不联网） | 0 | 离线路径：8 家候选的 excluded/score、`rate_of` 与 SQLite 上的 `adoption_rate`（approved 未通知不计入） |
+| `11-offline.log` | `python scripts/selfcheck_matching.py`（不连库、不联网） | 0 | 离线路径：8 家候选的 excluded/score、`rate_of` 数学 |
 
 ## AC 与证据对应
 

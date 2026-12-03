@@ -1,6 +1,7 @@
+"""Seed one published demand plus eight synthetic candidate companies."""
+
 from __future__ import annotations
 
-import argparse
 import os
 import sys
 
@@ -16,14 +17,12 @@ from app.demo.scenario import build  # noqa: E402
 from app.models import Company, Demand, MiniMessage, Recommendation, RecommendationEvent  # noqa: E402
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = argparse.ArgumentParser(description="Seed the synthetic match scenario.").parse_args(argv or [])
+def main() -> int:
     settings = load_settings()
     engine = build_engine(settings)
     with build_session_factory(engine)() as session:
-        if getattr(args, "reset", False):
-            for model in (RecommendationEvent, MiniMessage, Recommendation, Demand, Company):
-                session.execute(delete(model))
+        for model in (RecommendationEvent, MiniMessage, Recommendation, Demand, Company):
+            session.execute(delete(model))
         scenario = build(session)
         session.commit()
     with engine.connect() as conn:

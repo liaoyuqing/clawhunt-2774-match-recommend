@@ -3,6 +3,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(process.argv[2] ?? '.');
 const SKIP = new Set(['.git', 'node_modules', 'dist', 'build', '__pycache__', '.pytest_cache', '.mypy_cache', '.ruff_cache', '.venv']);
+const BINARY = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.zip', '.gz', '.whl', '.tar']);
 const TERMS = [
   String.fromCharCode(0x5360, 0x4f4d),
   'place' + 'holder',
@@ -31,6 +32,7 @@ async function* walk(dir) {
 let files = 0;
 let hits = 0;
 for await (const file of walk(ROOT)) {
+  if (BINARY.has(path.extname(file).toLowerCase())) continue;
   const text = await readFile(file, 'utf8').catch(() => '');
   if (!text) continue;
   files += 1;

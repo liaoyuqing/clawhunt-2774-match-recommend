@@ -74,85 +74,56 @@ def _company(
 
 def build(session: Session) -> Scenario:
     """Insert eight candidates plus one published demand; caller commits."""
-    org_id = det("org")
-    other_org_id = det("org-other")
-    site_id = det("site")
-    other_site_id = det("site-other")
-
-    publisher = _company(
-        "company-04-publisher",
-        org_id,
-        site_id,
-        "演示企业四（发布方）",
-        DIRECTION,
-        ("工业机器人集成", "MES实施"),
-        contact="demo-openid-publisher",
+    org_id, other_org_id, site_id, other_site_id = (
+        det("org"),
+        det("org-other"),
+        det("site"),
+        det("site-other"),
     )
-    company_one = _company(
-        "company-01",
-        org_id,
-        site_id,
-        "演示企业一（产线集成）",
-        DIRECTION,
-        ("工业机器人集成", "MES实施", "设备联网", "智能产线改造"),
-        contact="demo-openid-1",
+    rows = (
+        (
+            "发布方",
+            "演示企业四（发布方）",
+            DIRECTION,
+            ("工业机器人集成", "MES实施"),
+            "active",
+            "demo-openid-publisher",
+        ),
+        (
+            "一",
+            "演示企业一（产线集成）",
+            DIRECTION,
+            ("工业机器人集成", "MES实施", "设备联网", "智能产线改造"),
+            "active",
+            "demo-openid-1",
+        ),
+        (
+            "二",
+            "演示企业二（机器人集成）",
+            DIRECTION,
+            ("工业机器人集成", "MES实施", "智能产线改造"),
+            "active",
+            "demo-openid-2",
+        ),
+        ("三", "演示企业三（设备联网）", DIRECTION, ("MES实施", "设备联网"), "active", "demo-openid-3"),
+        (
+            "退会",
+            "演示企业五（已退会）",
+            DIRECTION,
+            ("工业机器人集成", "MES实施"),
+            "left",
+            "demo-openid-left",
+        ),
+        ("六", "演示企业六（新能源）", "新能源", ("储能系统集成", "光伏EPC"), "active", "demo-openid-6"),
+        ("七", "演示企业七（生物医药）", "生物医药", ("洁净厂房", "GMP咨询"), "active", "demo-openid-7"),
+        ("八", "演示企业八（现代物流）", "现代物流", ("仓储自动化", "干线运输"), "active", "demo-openid-8"),
     )
-    company_two = _company(
-        "company-02",
-        org_id,
-        site_id,
-        "演示企业二（机器人集成）",
-        DIRECTION,
-        ("工业机器人集成", "MES实施", "智能产线改造"),
-        contact="demo-openid-2",
-    )
-    company_three = _company(
-        "company-03",
-        org_id,
-        site_id,
-        "演示企业三（设备联网）",
-        DIRECTION,
-        ("MES实施", "设备联网"),
-        contact="demo-openid-3",
-    )
-    left_member = _company(
-        "company-05-left",
-        org_id,
-        site_id,
-        "演示企业五（已退会）",
-        DIRECTION,
-        ("工业机器人集成", "MES实施"),
-        membership="left",
-        contact="demo-openid-left",
-    )
-    company_six = _company(
-        "company-06",
-        org_id,
-        site_id,
-        "演示企业六（新能源）",
-        "新能源",
-        ("储能系统集成", "光伏EPC"),
-        contact="demo-openid-6",
-    )
-    company_seven = _company(
-        "company-07",
-        org_id,
-        site_id,
-        "演示企业七（生物医药）",
-        "生物医药",
-        ("洁净厂房", "GMP咨询"),
-        contact="demo-openid-7",
-    )
-    company_eight = _company(
-        "company-08",
-        org_id,
-        site_id,
-        "演示企业八（现代物流）",
-        "现代物流",
-        ("仓储自动化", "干线运输"),
-        contact="demo-openid-8",
-    )
-
+    firms = {
+        key: _company(
+            "company-" + key, org_id, site_id, name, direction, tags, membership=member, contact=contact
+        )
+        for key, name, direction, tags, member, contact in rows
+    }
     demand = Demand(
         id=det("demand-main"),
         org_id=org_id,
@@ -160,47 +131,24 @@ def build(session: Session) -> Scenario:
         title=DEMAND_TITLE,
         direction=DIRECTION,
         required_tags=list(REQUIRED_TAGS),
-        publisher_company_id=publisher.id,
+        publisher_company_id=firms["发布方"].id,
         status="published",
         budget_cents=BUDGET_CENTS,
     )
-
-    session.add_all(
-        [
-            publisher,
-            company_one,
-            company_two,
-            company_three,
-            left_member,
-            company_six,
-            company_seven,
-            company_eight,
-            demand,
-        ]
-    )
+    session.add_all([*firms.values(), demand])
     session.flush()
-
     return Scenario(
         org_id=org_id,
         other_org_id=other_org_id,
         site_id=site_id,
         other_site_id=other_site_id,
         demand_id=demand.id,
-        publisher_id=publisher.id,
-        matching_ids=(company_one.id, company_two.id, company_three.id),
-        left_member_id=left_member.id,
-        non_matching_ids=(company_six.id, company_seven.id, company_eight.id),
-        company_ids=(
-            company_one.id,
-            company_two.id,
-            company_three.id,
-            publisher.id,
-            left_member.id,
-            company_six.id,
-            company_seven.id,
-            company_eight.id,
-        ),
-        expected_scores={company_one.id: 100, company_two.id: 92, company_three.id: 84},
+        publisher_id=firms["发布方"].id,
+        matching_ids=tuple(firms[k].id for k in ("一", "二", "三")),
+        left_member_id=firms["退会"].id,
+        non_matching_ids=tuple(firms[k].id for k in ("六", "七", "八")),
+        company_ids=tuple(firms[k].id for k, *_ in rows),
+        expected_scores={firms["一"].id: 100, firms["二"].id: 92, firms["三"].id: 84},
     )
 
 

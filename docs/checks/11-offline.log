@@ -1,6 +1,2 @@
-candidates=8 excluded={'below_min_score': 3, 'left_member': 1, 'publisher_self': 1}
-recommended=['演示企业一', '演示企业二', '演示企业三']
-adopted=2 total=3 rate=0.6667 fraction=2/3
-empty_scope rate=None fraction=0/0
-sqlite_scope total=3 adopted=1 rate=0.3333
+candidates=8 excluded={'below_min_score': 3, 'left_member': 1, 'publisher_self': 1} scored=[('one', 100), ('two', 92), ('three', 84)]
 RESULT: offline self-check passed

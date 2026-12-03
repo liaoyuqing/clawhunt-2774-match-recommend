@@ -6,7 +6,14 @@ import os
 import re
 from dataclasses import dataclass, replace
 
-SCHEMA_PATTERN = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
+SCHEMA_PATTERN = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
+
+
+def validate_schema(name: str) -> str:
+    """Return the schema name when it is safe to interpolate into SQL."""
+    if not SCHEMA_PATTERN.match(name):
+        raise ValueError(f"invalid schema name: {name!r}")
+    return name
 
 
 @dataclass(frozen=True)
@@ -20,8 +27,7 @@ class Settings:
     page_limit: int = 200
 
     def __post_init__(self) -> None:
-        if not SCHEMA_PATTERN.match(self.db_schema):
-            raise ValueError(f"invalid schema name: {self.db_schema!r}")
+        validate_schema(self.db_schema)
         if not 0 <= self.min_score <= 100:
             raise ValueError("min_score must be within 0..100")
 

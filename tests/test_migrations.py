@@ -12,12 +12,12 @@ from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from sqlalchemy import create_engine, inspect, text
 
-from app.config import Settings
+from app.config import Settings, validate_schema
 from app.db import build_engine
 from app.models import Base
 
 ROOT = Path(__file__).resolve().parents[1]
-ROUNDTRIP_SCHEMA = "match2774_roundtrip"
+ROUNDTRIP_SCHEMA = validate_schema("match2774_roundtrip")
 
 
 def test_orm_metadata_matches_migrated_schema(test_settings: Settings) -> None:

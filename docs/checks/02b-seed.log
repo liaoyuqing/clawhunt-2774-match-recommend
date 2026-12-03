@@ -1,5 +1,3 @@
 match2774_dev companies=8 demands=1 recs=0
-org=4ae00cb7-5209-5b5d-8e58-fed1d3f163dc site=53ef0bb9-1e8c-5d4c-80c4-fd3f2d296b69 demand=fdb42933-4ce8-5d25-ace6-9af92f85a05b
-publisher=c0c488a0-1042-5e6d-b8f5-56a7031f1f9d left=ae56617d-c105-5d2b-b91a-f9580cdbad40
-matching=75e80d10-563e-5995-b4a7-9c384603478a,93ca8c2a-e279-51ce-8c87-d751c0363ea0,a914e86e-44fb-5711-aca0-bf6fdbf42d8e
-non_matching=0102bc00-bd98-52b9-928c-5eb13655e11c,875249ec-4e4a-5241-9260-79ff8755dbde,a202eaf5-ba4b-52fc-91ac-b1403cd1d557
+publisher=f02eabda-501d-59bd-8fd0-3882550004db left=cb71d2cd-64a7-5715-a2db-7518cf8b197a
+matching=3 non_matching=3

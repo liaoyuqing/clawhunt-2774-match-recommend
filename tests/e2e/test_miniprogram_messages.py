@@ -13,10 +13,12 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
 from alembic import command
+from app.config import validate_schema
+from app.db import quote_schema
 from app.demo.scenario import build
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = os.environ.get("MATCH_E2E_SCHEMA", "match2774_e2e")
+SCHEMA = validate_schema(os.environ.get("MATCH_E2E_SCHEMA", "match2774_e2e"))
 PORT = int(os.environ.get("MATCH_E2E_PORT", "18110"))
 CLI = Path(os.environ.get("WECHAT_DEVTOOLS_CLI", r"E:\微信web开发者工具\cli.bat"))
 SHOTS = ROOT / "docs" / "evidence"
@@ -39,8 +41,8 @@ def test_message_center_shows_only_confirmed_pushes():
 
     admin = create_engine(db, isolation_level="AUTOCOMMIT")
     with admin.connect() as conn:
-        conn.execute(text(f"DROP SCHEMA IF EXISTS {SCHEMA} CASCADE"))
-        conn.execute(text(f"CREATE SCHEMA {SCHEMA}"))
+        conn.execute(text(f"DROP SCHEMA IF EXISTS {quote_schema(SCHEMA)} CASCADE"))
+        conn.execute(text(f"CREATE SCHEMA {quote_schema(SCHEMA)}"))
     admin.dispose()
     os.environ["MATCH_DB_SCHEMA"] = SCHEMA
     command.upgrade(AlembicConfig(str(ROOT / "alembic.ini")), "head")

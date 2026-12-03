@@ -1,11 +1,8 @@
 STEP refresh recommended=3 excluded={"publisher_self":1,"left_member":1,"below_min_score":3}
-STEP backend recommendations=3
-STEP automator connected, api base injected by storage
-STEP before_confirm items=0 error=
+STEP before_confirm items=0
 STEP approve approved=2 messages_created=2
 STEP after_confirm items=2
-STEP message_titles ["需求推荐：寻找智能制造方向的产线集成供应商","需求推荐：寻找智能制造方向的产线集成供应商"]
 RESULT: 4/4 automator checks passed
 
 .
-1 passed in 22.69s
+1 passed in 22.40s

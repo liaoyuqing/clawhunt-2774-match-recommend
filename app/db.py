@@ -8,13 +8,11 @@ from contextlib import contextmanager
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.config import SCHEMA_PATTERN, Settings
+from app.config import Settings, validate_schema
 
 
 def quote_schema(schema: str) -> str:
-    if not SCHEMA_PATTERN.match(schema):
-        raise ValueError(f"invalid schema name: {schema!r}")
-    return '"' + schema + '"'
+    return '"' + validate_schema(schema) + '"'
 
 
 def build_engine(settings: Settings) -> Engine:

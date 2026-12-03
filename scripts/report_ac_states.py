@@ -15,12 +15,12 @@ from alembic.config import Config  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 
 from alembic import command  # noqa: E402
-from app.config import load_settings
+from app.config import load_settings, validate_schema
 from app.db import build_engine, build_session_factory, quote_schema
 from app.demo.scenario import Scenario, build
 from app.main import create_app
 
-CHECKS_SCHEMA = os.environ.get("MATCH_CHECKS_SCHEMA", "match2774_checks")
+CHECKS_SCHEMA = validate_schema(os.environ.get("MATCH_CHECKS_SCHEMA", "match2774_checks"))
 REJECT_REASON = "本批次已有同类供应商，本次暂不推送"
 ROWS: list[tuple[bool, str, str, str, str, str]] = []
 

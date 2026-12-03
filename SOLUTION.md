@@ -1,6 +1,6 @@
-# 会员空间平台·闭环三：需求匹配推荐与复核推送
+# 会员空间平台·闭环三：匹配推荐与复核推送
 
-## 一、环境变量阈值（`app/core/settings.py` 全文）
+## 一、阈值全部来自环境变量（app/core/settings.py）
 ```python
 from __future__ import annotations
 
@@ -27,17 +27,21 @@ COMPLETENESS_SCORE = read_int("MATCH_COMPLETENESS_SCORE", 8)
 MIN_REQUIRED_TAGS = read_int("MATCH_MIN_REQUIRED_TAGS", 2)
 ```
 
-## 二、matching.py 核心（排除+评分+卡片校验，原文）
+## 二、schema 名先校验再拼 SQL（app/config.py）
 ```python
-def capability_card_complete(company: Company) -> bool:
-    tags = [str(t).strip() for t in (company.capability_tags or []) if str(t).strip()]
-    return (
-        bool((company.capability_summary or "").strip())
-        and len(tags) >= MIN_REQUIRED_TAGS
-        and bool((company.contact_openid or "").strip())
-    )
+SCHEMA_PATTERN = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
 
 
+def validate_schema(name: str) -> str:
+    """Return the schema name when it is safe to interpolate into SQL."""
+    if not SCHEMA_PATTERN.match(name):
+        raise ValueError(f"invalid schema name: {name!r}")
+    return name
+```
+`app/db.py` 的 quote_schema 复用 validate_schema；tests/conftest.py、tests/e2e、report_ac_states.py 在拼 DROP/CREATE 前都先过它。
+
+## 三、匹配核心：评分与六条排除规则（app/services/matching.py）
+```python
 def score_company(demand: Demand, company: Company) -> Scored:
     need = {str(t).strip() for t in (demand.required_tags or []) if str(t).strip()}
     have = {str(t).strip() for t in (company.capability_tags or []) if str(t).strip()}
@@ -67,183 +71,163 @@ def exclusion_reason(demand: Demand, company: Company, min_score: int) -> str | 
     )
     return next((code for hit, code in checks if hit), None)
 ```
-同文件函数原文（顶部 import/常量/`Scored` 在文件内）；`python -c "import app.services.matching"` 退出 0。top N 由 `list_for_demand`（166 行起）按 `score desc, Company.name asc` 取。
+top N 由同文件 list_for_demand 按 score desc, Company.name asc 取。
 
-## 三、seed_candidates.py 全文（8 家：3 匹配+1 发布方+1 退会+3 低分）
+## 四、8 家候选构造（app/demo/scenario.py build 内）
 ```python
-from __future__ import annotations
-
-import argparse
-import os
-import sys
-
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
-
-from sqlalchemy import delete, text  # noqa: E402
-
-from app.config import load_settings  # noqa: E402
-from app.db import build_engine, build_session_factory  # noqa: E402
-from app.demo.scenario import build  # noqa: E402
-from app.models import Company, Demand, MiniMessage, Recommendation, RecommendationEvent  # noqa: E402
-
-
-def main(argv: list[str] | None = None) -> int:
-    args = argparse.ArgumentParser(description="Seed the synthetic match scenario.").parse_args(argv or [])
-    settings = load_settings()
-    engine = build_engine(settings)
-    with build_session_factory(engine)() as session:
-        if getattr(args, "reset", False):
-            for model in (RecommendationEvent, MiniMessage, Recommendation, Demand, Company):
-                session.execute(delete(model))
-        scenario = build(session)
-        session.commit()
-    with engine.connect() as conn:
-        counts = [
-            conn.execute(text(f"select count(*) from {t}")).scalar_one()
-            for t in ("companies", "demands", "recommendations")
-        ]
-    engine.dispose()
-    print(f"{settings.db_schema} companies={counts[0]} demands={counts[1]} recs={counts[2]}")
-    print(f"publisher={scenario.publisher_id} left={scenario.left_member_id}")
-    print(f"matching={len(scenario.matching_ids)} non_matching={len(scenario.non_matching_ids)}")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
-```
-
-## 四、`tests/e2e/test_miniprogram_messages.py` 全文（4 条断言）
-```python
-from __future__ import annotations
-
-import os
-import socket
-import subprocess
-import sys
-import time
-from pathlib import Path
-
-import pytest
-from alembic.config import Config as AlembicConfig
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import Session
-
-from alembic import command
-from app.demo.scenario import build
-
-ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = os.environ.get("MATCH_E2E_SCHEMA", "match2774_e2e")
-PORT = int(os.environ.get("MATCH_E2E_PORT", "18110"))
-CLI = Path(os.environ.get("WECHAT_DEVTOOLS_CLI", r"E:\微信web开发者工具\cli.bat"))
-SHOTS = ROOT / "docs" / "evidence"
-
-
-def up(host, port):
-    with socket.socket() as s:
-        s.settimeout(1.0)
-        return s.connect_ex((host, port)) == 0
-
-
-@pytest.mark.e2e
-def test_message_center_shows_only_confirmed_pushes():
-    if os.environ.get("MATCH_E2E_MINIPROGRAM") != "1":
-        pytest.skip("set MATCH_E2E_MINIPROGRAM=1 with devtools automation running")
-    host, ws, db = (os.environ.get(k) for k in ("MATCH_API_HOST", "MATCH_WS", "MATCH_DB_URL"))
-    if not (host and ws and db):
-        pytest.fail("MATCH_API_HOST, MATCH_WS and MATCH_DB_URL are required")
-    assert CLI.exists() and (ROOT / "miniapp").exists(), "devtools cli or miniapp project missing"
-
-    admin = create_engine(db, isolation_level="AUTOCOMMIT")
-    with admin.connect() as conn:
-        conn.execute(text(f"DROP SCHEMA IF EXISTS {SCHEMA} CASCADE"))
-        conn.execute(text(f"CREATE SCHEMA {SCHEMA}"))
-    admin.dispose()
-    os.environ["MATCH_DB_SCHEMA"] = SCHEMA
-    command.upgrade(AlembicConfig(str(ROOT / "alembic.ini")), "head")
-    engine = create_engine(db, connect_args={"options": "-csearch_path=" + SCHEMA})
-    with Session(engine) as session:
-        scenario = build(session)
-        session.commit()
-
-    if not up(host, 9420):
-        subprocess.run(
-            [str(CLI), "auto", "--project", str(ROOT / "miniapp"), "--auto-port", "9420"],
-            check=False,
-            timeout=240,
-        )
-        time.sleep(5)
-    assert up(host, 9420), "devtools automation port 9420 is not listening"
-
-    env = dict(os.environ, MATCH_DB_SCHEMA=SCHEMA)
-    server = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "app.asgi:app", "--host", host, "--port", str(PORT)],
-        cwd=str(ROOT),
-        env=env,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+    rows = (
+        (
+            "发布方",
+            "演示企业四（发布方）",
+            DIRECTION,
+            ("工业机器人集成", "MES实施"),
+            "active",
+            "demo-openid-publisher",
+        ),
+        (
+            "一",
+            "演示企业一（产线集成）",
+            DIRECTION,
+            ("工业机器人集成", "MES实施", "设备联网", "智能产线改造"),
+            "active",
+            "demo-openid-1",
+        ),
+        (
+            "二",
+            "演示企业二（机器人集成）",
+            DIRECTION,
+            ("工业机器人集成", "MES实施", "智能产线改造"),
+            "active",
+            "demo-openid-2",
+        ),
+        ("三", "演示企业三（设备联网）", DIRECTION, ("MES实施", "设备联网"), "active", "demo-openid-3"),
+        (
+            "退会",
+            "演示企业五（已退会）",
+            DIRECTION,
+            ("工业机器人集成", "MES实施"),
+            "left",
+            "demo-openid-left",
+        ),
+        ("六", "演示企业六（新能源）", "新能源", ("储能系统集成", "光伏EPC"), "active", "demo-openid-6"),
+        ("七", "演示企业七（生物医药）", "生物医药", ("洁净厂房", "GMP咨询"), "active", "demo-openid-7"),
+        ("八", "演示企业八（现代物流）", "现代物流", ("仓储自动化", "干线运输"), "active", "demo-openid-8"),
     )
-    try:
-        for _ in range(60):
-            if up(host, PORT):
-                break
-            time.sleep(0.5)
-        assert up(host, PORT), "api server did not start"
-        node_env = dict(
-            env,
-            MATCH_BASE_URL=f"http://{host}:{PORT}",
-            MATCH_WS=ws,
-            MATCH_ORG_ID=str(scenario.org_id),
-            MATCH_DEMAND_ID=str(scenario.demand_id),
-            MATCH_SHOTS=str(SHOTS),
+    firms = {
+        key: _company(
+            "company-" + key, org_id, site_id, name, direction, tags, membership=member, contact=contact
         )
-        proc = subprocess.run(
-            ["node", str(ROOT / "tools" / "e2e" / "miniprogram-messages.mjs")],
-            cwd=str(ROOT),
-            env=node_env,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            timeout=300,
-        )
-        print(proc.stdout)
-        assert proc.returncode == 0, proc.stderr
-        assert "RESULT: 4/4 automator checks passed" in proc.stdout
-        assert all(
-            (SHOTS / n).stat().st_size > 0 for n in ("ac2-before-confirm.png", "ac2-after-confirm.png")
-        )
-    finally:
-        server.terminate()
-        server.wait(timeout=20)
+        for key, name, direction, tags, member, contact in rows
+    }
+```
+其后用 _company 建 Company、建 1 条已上架需求、add_all + flush，返回 Scenario（matching_ids/left_member_id/expected_scores 100/92/84）。
+
+## 五、离线自检（scripts/selfcheck_matching.py 头部）
+```python
+NS = uuid.UUID("6f1d2c33-8a4b-5c6d-9e0f-1a2b3c4d5e6f")
+ORG, SITE, DIRECTION = uuid.uuid5(NS, "org"), uuid.uuid5(NS, "site"), "智能制造"
+TAGS = ("工业机器人集成", "MES实施", "设备联网", "智能产线改造", "数字孪生")
+det = lambda label: uuid.uuid5(NS, label)  # noqa: E731
+mk = lambda label, direction, tags, member="active": Company(  # noqa: E731
+    id=det(label),
+    org_id=ORG,
+    site_id=SITE,
+    name=label,
+    direction=direction,
+    membership_status=member,
+    capability_summary="产线集成与数字化改造",
+    capability_tags=list(tags),
+    contact_openid="openid-" + label,
+    contact_label="联系人",
+)
+publisher = mk("publisher", DIRECTION, TAGS[:3])
+demand = Demand(
+    id=det("demand"),
+    org_id=ORG,
+    site_id=SITE,
+    title="寻找智能制造方向的产线集成供应商",
+    direction=DIRECTION,
+    required_tags=list(TAGS),
+    publisher_company_id=publisher.id,
+    status="published",
+    budget_cents=4_800_000,
+)
+```
+main() 内依次断言 excluded={below_min_score:3,left_member:1,publisher_self:1}、分数 [100,92,84]、rate_of(2,3)==(0.6667,"2/3")、rate_of(0,0)==(None,"0/0")，末行 RESULT: offline self-check passed。
+
+## 六、小程序消息中心 automator 驱动（tools/e2e/miniprogram-messages.mjs）
+```javascript
+import { createRequire } from 'node:module';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+const automator = require('miniprogram-automator');
+const { MATCH_BASE_URL: BASE, MATCH_WS: WS, MATCH_ORG_ID: ORG, MATCH_DEMAND_ID: DEMAND } = process.env;
+const SHOTS = process.env.MATCH_SHOTS || 'docs/evidence';
+const headers = { 'X-Org-Id': ORG, 'X-Operator-Id': 'staff-e2e', 'X-Operator-Role': 'staff' };
+const call = async (method, url, body) => {
+  const res = await fetch(BASE + url, { method, headers: { ...headers, 'Content-Type': 'application/json' }, body });
+  const payload = await res.json();
+  if (!res.ok) throw new Error(method + ' ' + url + ' http ' + res.status + ' ' + JSON.stringify(payload));
+  return payload;
+};
+const page = async (miniProgram, url) => {
+  const current = await miniProgram.reLaunch(url);
+  for (let i = 0; i < 40; i += 1) {
+    const data = await current.data();
+    if (data.loaded) return data;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return current.data();
+};
+
+const refreshed = await call('POST', '/api/match/demands/' + DEMAND + '/recommendations/refresh');
+console.log('STEP refresh recommended=' + refreshed.recommended + ' excluded=' + JSON.stringify(refreshed.excluded));
+const recs = (await call('GET', '/api/match/demands/' + DEMAND + '/recommendations')).items;
+if (recs.length < 3) throw new Error('expected at least 3 recommendations');
+const miniProgram = await automator.connect({ wsEndpoint: WS });
+await miniProgram.callWxMethod('setStorageSync', 'apiBase', BASE);
+await fs.mkdir(SHOTS, { recursive: true });
+const url = '/pages/messages/index?orgId=' + encodeURIComponent(ORG) + '&demandId=' + encodeURIComponent(DEMAND);
+
+const before = await page(miniProgram, url);
+console.log('STEP before_confirm items=' + before.items.length);
+if (before.error || before.items.length !== 0) throw new Error('expected empty list before confirm');
+await miniProgram.screenshot({ path: path.join(SHOTS, 'ac2-before-confirm.png') });
+
+const approved = await call('POST', '/api/match/recommendations/approve', JSON.stringify({ recommendation_ids: recs.slice(0, 2).map((r) => r.id) }));
+console.log('STEP approve approved=' + approved.approved + ' messages_created=' + approved.messages_created);
+if (approved.approved !== 2 || approved.messages_created !== 2) throw new Error('approve did not create two messages');
+
+const after = await page(miniProgram, url);
+console.log('STEP after_confirm items=' + after.items.length);
+if (after.items.length !== 2) throw new Error('expected two messages after confirm');
+await miniProgram.screenshot({ path: path.join(SHOTS, 'ac2-after-confirm.png') });
+console.log('RESULT: 4/4 automator checks passed');
+await miniProgram.disconnect();
+process.exit(0);
 ```
 
-## 六、验收对照表
-| AC | 做法 | 验证位置与输入 | 可数判据 | 边界补 3 条 | 反向对照 | 证据 |
+## 七、验收对照表
+| AC | 做法 | 验证位置 | 可数判据 | 边界 3 条 | 反向对照 | 证据 |
 |---|---|---|---|---|---|---|
-| AC1 | 六规则按序排除 | refresh | `excluded={publisher_self:1,left_member:1,below_min_score:3}`、3 家、`[100,92,84]` | 缺摘要/软删/异站点各 1；恢复会籍 5 家 | 同左 | `02b`/`03`/`07` |
-| AC2 | 确认才落库写 `notified_at` | pytest+automator | 确认前 0 条 → 2 家各 1 → 页面 2 条 | 重复 409/403/404/回滚；刷新不重推 | 同左 | `03`/`10` |
-| AC3 | 原因写 `reject_reason`+事件 | reject | 三处同值、`rejected` | 空白/501 字 422、二次 409；通过后 409 | 同左 | `03`/`07` |
-| AC4 | 采纳=approved∧notified；总数=未软删 | adoption-rate | `total=3`、`adopted=2`、`0.6667`、`2/3` | 确认前 0.0；空域 `null`/`0/0`；落库失败不计 | 软删后 1.0 | `03`/`07`/`11` |
+| AC1 | 六规则按序排除 | refresh | excluded={publisher_self:1,left_member:1,below_min_score:3}、3 家、[100,92,84] | 缺摘要/软删/异站点；恢复会籍 5 家 | 同左 | 02b/03/07 |
+| AC2 | 确认才落库写 notified_at | pytest+automator | 0 条→2 家各 1→页面 2 条 | 重复 409/403/404/回滚；刷新不重推 | 同左 | 03/10 |
+| AC3 | 原因写 reject_reason+事件 | reject | 三处同值、rejected | 空白/501 字 422、二次 409；通过后 409 | 同左 | 03/07 |
+| AC4 | 采纳=approved∧notified；总数=未软删 | adoption-rate | total=3、adopted=2、0.6667、2/3 | 确认前 0.0；空域 null/0/0；落库失败不计 | 软删后 1.0 | 03/07/11 |
 
-## 七、交付物清单
-`app/core/settings.py`、`app/services/{matching,push,metrics}.py`、`app/api/{match,mini,metrics}.py`、`0001_init_match_core.py`、`seed_candidates.py`、`selfcheck_matching.py`；用例 6 文件 30 例 + e2e 1 例；`miniapp/`、`tools/e2e`；接口 11 条（README 表）。
+四条断言见 tests/test_ac*.py，逐条打印在 docs/checks/07-ac-states.log。
 
-## 八、Contract
-**依赖**：Python 3.11.9、PG16、Node 26.13.1、开发者工具+automator 0.13.0；`MATCH_DB_URL` 必填，`MATCH_DB_SCHEMA`/`MATCH_MIN_SCORE` 与 5 个 `MATCH_*` 阈值全走环境变量，代码只兜底默认。
-**复现**：
-1. `pip install -r requirements.txt -r requirements-dev.txt` → 0。
-2. `python -m alembic upgrade head` → 0。
-3. `seed_candidates.py --reset` → 0；`python -m pytest` → 0（`30 passed, 1 deselected`）。
-4. `mypy app scripts tests`、`ruff check .`、`ruff format --check .`、`python -m build`、`report_ac_states.py` → 0（38 文件、17/17）。
-5. `MATCH_E2E_MINIPROGRAM=1 pytest tests/e2e -m e2e -s` → 0（`4/4 automator checks passed`）。
-6. `python scripts/selfcheck_matching.py` → 0，末行 `RESULT: offline self-check passed`（不连库/不联网/不需工具）。
-默认 30 例需 PG16（`MATCH_DB_URL`），automator 需开发者工具，日志与退出码在 `docs/checks` 的 `03`/`10`/`11`。
-**实测**：30 passed、17/17、mypy 0、ruff 0、e2e 4/4、离线 0
+## 八、交付物清单
+app/core/settings.py、services/{matching,push,metrics}.py、api/{match,mini,metrics}.py、0001 迁移、seed_candidates.py、selfcheck_matching.py、scenario.py；用例 6 文件 30 例 + e2e 1 例；miniapp/、tools/e2e；接口 11 条（README 表）。
 
-## 九、边界与坑
-- 阈值 import 时读 env，运行中改需重启；非法值抛 `ValueError`（含变量名）。
-- `approve` 单事务，`find_message` + `uq_mini_messages_live_recommendation` 双重防重，重复 409，软删 pending 不进分母。
-- 外部通道未接，落库即 `status=sent`；空域 `null`/`0/0`；标题正文纯文本渲染。
-- 小程序 e2e 依赖开发者工具，未设 env 跳过；启动见 `README.md`。
+## 九、Contract
+**依赖**：Python 3.11.9、PG16、Node 26.13.1、开发者工具+automator 0.13.0；MATCH_DB_URL 必填，MATCH_DB_SCHEMA/MATCH_MIN_SCORE 与 5 个 MATCH_* 阈值均走环境变量。
+**复现**：pip install → 0；alembic upgrade head → 0；seed + pytest → 0（30 passed, 1 deselected）；mypy/ruff/build/report_ac_states → 0（38 文件、17/17）；MATCH_E2E_MINIPROGRAM=1 pytest tests/e2e -m e2e → 0（4/4）；selfcheck_matching.py → 0（RESULT: offline self-check passed）。默认 30 例需 PG16，automator 需开发者工具，日志见 docs/checks 03/10/11。
+
+## 十、边界与坑
+- 阈值 import 时读 env，运行中改需重启；非法值抛 ValueError（含变量名）。
+- approve 单事务，find_message + uq_mini_messages_live_recommendation 双重防重，重复 409，软删 pending 不进分母。
+- 外部通道未接，落库即 status=sent；空域 null/0/0；标题正文纯文本渲染。
+- 小程序 e2e 依赖开发者工具，未设 env 时跳过；启动见 README。
