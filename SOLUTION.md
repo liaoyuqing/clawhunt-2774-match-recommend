@@ -217,7 +217,7 @@ async def test_ac4_rate_equals_constructed_expectation(client, scenario):
 2. `python -m alembic upgrade head` → 0：`alembic/env.py:36` 调 `ensure_schema`，`app/db.py:32-34` 先建 schema，再建 5 表 + 2 个部分唯一索引。
 3. `python scripts/seed_candidates.py --reset` → 0；`python -m pytest` → 0（`30 passed`）。
 4. `npm install --prefix tools` → 0；`cli.bat auto --project miniapp --auto-port 9420` → 0；`MATCH_E2E_MINIPROGRAM=1 pytest tests/e2e -m e2e -s` → 0（`4/4`）。
-5. `mypy` → 0（33 文件）；`ruff check`/`ruff format --check` → 0；`build` → 0；`report_ac_states.py` → 0（17/17）。
+5. `mypy` → 0（35 文件）；`ruff check`/`ruff format --check` → 0；`build` → 0；`report_ac_states.py` → 0（17/17）。
 ### 5.3 实测
 30 passed、e2e 1 passed（4/4）、mypy 0 错、ruff 0、17/17。
 
