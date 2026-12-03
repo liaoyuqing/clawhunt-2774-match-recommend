@@ -10,13 +10,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import Settings
+from app.core.settings import (
+    COMPLETENESS_SCORE,
+    DIRECTION_SCORE,
+    MIN_REQUIRED_TAGS,
+    TAG_POINTS,
+    TAG_SCORE_CAP,
+)
 from app.models import Company, Demand, Recommendation
-
-DIRECTION_SCORE = 60
-TAG_POINTS = 8
-TAG_SCORE_CAP = 32
-COMPLETENESS_SCORE = 8
-MIN_REQUIRED_TAGS = 2
 
 EX_PUBLISHER = "publisher_self"
 EX_SOFT_DELETED = "soft_deleted"
@@ -46,52 +47,42 @@ class RefreshOutcome:
 
 
 def capability_card_complete(company: Company) -> bool:
-    """A candidate is matchable only with summary, at least two tags and a contact."""
-    summary = (company.capability_summary or "").strip()
-    tags = [str(tag).strip() for tag in (company.capability_tags or []) if str(tag).strip()]
-    contact = (company.contact_openid or "").strip()
-    return bool(summary) and len(tags) >= MIN_REQUIRED_TAGS and bool(contact)
+    tags = [str(t).strip() for t in (company.capability_tags or []) if str(t).strip()]
+    return (
+        bool((company.capability_summary or "").strip())
+        and len(tags) >= MIN_REQUIRED_TAGS
+        and bool((company.contact_openid or "").strip())
+    )
 
 
 def score_company(demand: Demand, company: Company) -> Scored:
-    """Score in 0..100 with a human readable reason; identical inputs score identically."""
-    demand_tags = {str(tag).strip() for tag in (demand.required_tags or []) if str(tag).strip()}
-    company_tags = {str(tag).strip() for tag in (company.capability_tags or []) if str(tag).strip()}
-    overlap = tuple(sorted(demand_tags & company_tags))
-
-    direction_points = DIRECTION_SCORE if company.direction == demand.direction else 0
-    tag_points = min(TAG_POINTS * len(overlap), TAG_SCORE_CAP)
-    complete_points = COMPLETENESS_SCORE if capability_card_complete(company) else 0
-    score = direction_points + tag_points + complete_points
-
-    if direction_points:
-        parts = [f"方向匹配：{company.direction}"]
-    else:
-        parts = [f"方向不匹配：{company.direction}（需求方向 {demand.direction}）"]
-    if overlap:
-        parts.append(f"能力标签重合 {len(overlap)} 项：{'、'.join(overlap)}")
-    else:
-        parts.append("能力标签无重合")
-    parts.append("能力卡完整" if complete_points else "能力卡不完整")
-    parts.append(f"综合得分 {score}")
-    return Scored(score=score, reason="；".join(parts), overlap=overlap)
+    need = {str(t).strip() for t in (demand.required_tags or []) if str(t).strip()}
+    have = {str(t).strip() for t in (company.capability_tags or []) if str(t).strip()}
+    overlap = tuple(sorted(need & have))
+    direction = DIRECTION_SCORE if company.direction == demand.direction else 0
+    tags = min(TAG_POINTS * len(overlap), TAG_SCORE_CAP)
+    complete = COMPLETENESS_SCORE if capability_card_complete(company) else 0
+    score = direction + tags + complete
+    head = (
+        f"方向匹配：{company.direction}"
+        if direction
+        else f"方向不匹配：{company.direction}（需求方向 {demand.direction}）"
+    )
+    detail = f"能力标签重合 {len(overlap)} 项：{'、'.join(overlap)}" if overlap else "能力标签无重合"
+    tail = "能力卡完整" if complete else "能力卡不完整"
+    return Scored(score=score, reason=f"{head}；{detail}；{tail}；综合得分 {score}", overlap=overlap)
 
 
 def exclusion_reason(demand: Demand, company: Company, min_score: int) -> str | None:
-    """Return the first matching exclusion code, or None when the candidate qualifies."""
-    if company.id == demand.publisher_company_id:
-        return EX_PUBLISHER
-    if company.deleted_at is not None:
-        return EX_SOFT_DELETED
-    if company.membership_status != "active":
-        return EX_LEFT_MEMBER
-    if company.org_id != demand.org_id or company.site_id != demand.site_id:
-        return EX_TENANT
-    if not capability_card_complete(company):
-        return EX_INCOMPLETE_CARD
-    if score_company(demand, company).score < min_score:
-        return EX_BELOW_MIN_SCORE
-    return None
+    checks = (
+        (company.id == demand.publisher_company_id, EX_PUBLISHER),
+        (company.deleted_at is not None, EX_SOFT_DELETED),
+        (company.membership_status != "active", EX_LEFT_MEMBER),
+        (company.org_id != demand.org_id or company.site_id != demand.site_id, EX_TENANT),
+        (not capability_card_complete(company), EX_INCOMPLETE_CARD),
+        (score_company(demand, company).score < min_score, EX_BELOW_MIN_SCORE),
+    )
+    return next((code for hit, code in checks if hit), None)
 
 
 def refresh_recommendations(session: Session, demand: Demand, settings: Settings) -> RefreshOutcome:

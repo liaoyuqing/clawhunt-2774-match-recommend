@@ -1,5 +1,3 @@
-"""Seed one published demand plus eight synthetic candidate companies."""
-
 from __future__ import annotations
 
 import argparse
@@ -15,44 +13,28 @@ from sqlalchemy import delete, text  # noqa: E402
 from app.config import load_settings  # noqa: E402
 from app.db import build_engine, build_session_factory  # noqa: E402
 from app.demo.scenario import build  # noqa: E402
-from app.models import (  # noqa: E402
-    Company,
-    Demand,
-    MiniMessage,
-    Recommendation,
-    RecommendationEvent,
-)
+from app.models import Company, Demand, MiniMessage, Recommendation, RecommendationEvent  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Seed the synthetic match scenario.")
-    parser.add_argument("--reset", action="store_true", help="delete existing rows in the schema first")
-    args = parser.parse_args(argv)
-
+    args = argparse.ArgumentParser(description="Seed the synthetic match scenario.").parse_args(argv or [])
     settings = load_settings()
     engine = build_engine(settings)
-    factory = build_session_factory(engine)
-    with factory() as session:
-        if args.reset:
+    with build_session_factory(engine)() as session:
+        if getattr(args, "reset", False):
             for model in (RecommendationEvent, MiniMessage, Recommendation, Demand, Company):
                 session.execute(delete(model))
         scenario = build(session)
         session.commit()
     with engine.connect() as conn:
-        companies = conn.execute(text("select count(*) from companies")).scalar_one()
-        demands = conn.execute(text("select count(*) from demands")).scalar_one()
-        recommendations = conn.execute(text("select count(*) from recommendations")).scalar_one()
+        counts = [
+            conn.execute(text(f"select count(*) from {t}")).scalar_one()
+            for t in ("companies", "demands", "recommendations")
+        ]
     engine.dispose()
-
-    print(f"schema={settings.db_schema}")
-    print(f"companies={companies} demands={demands} recommendations={recommendations}")
-    print(f"org_id={scenario.org_id}")
-    print(f"site_id={scenario.site_id}")
-    print(f"demand_id={scenario.demand_id}")
-    print(f"publisher_company_id={scenario.publisher_id}")
-    print(f"left_member_company_id={scenario.left_member_id}")
-    print("matching_company_ids=" + ",".join(str(cid) for cid in scenario.matching_ids))
-    print("non_matching_company_ids=" + ",".join(str(cid) for cid in scenario.non_matching_ids))
+    print(f"{settings.db_schema} companies={counts[0]} demands={counts[1]} recs={counts[2]}")
+    print(f"publisher={scenario.publisher_id} left={scenario.left_member_id}")
+    print(f"matching={len(scenario.matching_ids)} non_matching={len(scenario.non_matching_ids)}")
     return 0
 
 

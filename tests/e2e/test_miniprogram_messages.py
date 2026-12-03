@@ -1,5 +1,3 @@
-"""End-to-end check of the miniprogram message center through miniprogram-automator."""
-
 from __future__ import annotations
 
 import os
@@ -18,57 +16,51 @@ from alembic import command
 from app.demo.scenario import build
 
 ROOT = Path(__file__).resolve().parents[2]
-E2E_SCHEMA = os.environ.get("MATCH_E2E_SCHEMA", "match2774_e2e")
-API_PORT = int(os.environ.get("MATCH_E2E_PORT", "18110"))
+SCHEMA = os.environ.get("MATCH_E2E_SCHEMA", "match2774_e2e")
+PORT = int(os.environ.get("MATCH_E2E_PORT", "18110"))
 CLI = Path(os.environ.get("WECHAT_DEVTOOLS_CLI", r"E:\微信web开发者工具\cli.bat"))
-PROJECT = ROOT / "miniapp"
+SHOTS = ROOT / "docs" / "evidence"
 
 
-def _port_open(host: str, port: int) -> bool:
-    with socket.socket() as sock:
-        sock.settimeout(1.0)
-        return sock.connect_ex((host, port)) == 0
+def up(host, port):
+    with socket.socket() as s:
+        s.settimeout(1.0)
+        return s.connect_ex((host, port)) == 0
 
 
 @pytest.mark.e2e
-def test_miniprogram_message_center_lists_only_confirmed_pushes() -> None:
-    """Automator drives the real devtools: empty before confirm, two after."""
+def test_message_center_shows_only_confirmed_pushes():
     if os.environ.get("MATCH_E2E_MINIPROGRAM") != "1":
-        pytest.skip("set MATCH_E2E_MINIPROGRAM=1 with WeChat devtools automation enabled")
-    if not CLI.exists() or not PROJECT.exists():
-        pytest.fail("devtools cli or miniapp project missing")
-    host = os.environ.get("MATCH_API_HOST")
-    ws_endpoint = os.environ.get("MATCH_WS")
-    if not host or not ws_endpoint:
-        pytest.skip("set MATCH_API_HOST and MATCH_WS for the automator run")
-    base_url = "http://" + host + ":" + str(API_PORT)
-    db_url = os.environ.get("MATCH_DB_URL")
-    if not db_url:
-        pytest.fail("MATCH_DB_URL is required for the automator e2e run")
+        pytest.skip("set MATCH_E2E_MINIPROGRAM=1 with devtools automation running")
+    host, ws, db = (os.environ.get(k) for k in ("MATCH_API_HOST", "MATCH_WS", "MATCH_DB_URL"))
+    if not (host and ws and db):
+        pytest.fail("MATCH_API_HOST, MATCH_WS and MATCH_DB_URL are required")
+    assert CLI.exists() and (ROOT / "miniapp").exists(), "devtools cli or miniapp project missing"
 
-    admin = create_engine(db_url, isolation_level="AUTOCOMMIT")
+    admin = create_engine(db, isolation_level="AUTOCOMMIT")
     with admin.connect() as conn:
-        conn.execute(text("DROP SCHEMA IF EXISTS " + E2E_SCHEMA + " CASCADE"))
-        conn.execute(text("CREATE SCHEMA " + E2E_SCHEMA))
+        conn.execute(text(f"DROP SCHEMA IF EXISTS {SCHEMA} CASCADE"))
+        conn.execute(text(f"CREATE SCHEMA {SCHEMA}"))
     admin.dispose()
-    os.environ["MATCH_DB_SCHEMA"] = E2E_SCHEMA
+    os.environ["MATCH_DB_SCHEMA"] = SCHEMA
     command.upgrade(AlembicConfig(str(ROOT / "alembic.ini")), "head")
-    engine = create_engine(db_url, connect_args={"options": "-csearch_path=" + E2E_SCHEMA})
+    engine = create_engine(db, connect_args={"options": "-csearch_path=" + SCHEMA})
     with Session(engine) as session:
         scenario = build(session)
         session.commit()
 
-    if not _port_open(host, 9420):
+    if not up(host, 9420):
         subprocess.run(
-            [str(CLI), "auto", "--project", str(PROJECT), "--auto-port", "9420"], check=False, timeout=240
+            [str(CLI), "auto", "--project", str(ROOT / "miniapp"), "--auto-port", "9420"],
+            check=False,
+            timeout=240,
         )
         time.sleep(5)
-    assert _port_open(host, 9420), "devtools automation port 9420 is not listening"
+    assert up(host, 9420), "devtools automation port 9420 is not listening"
 
-    env = dict(os.environ)
-    env["MATCH_DB_SCHEMA"] = E2E_SCHEMA
+    env = dict(os.environ, MATCH_DB_SCHEMA=SCHEMA)
     server = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "app.asgi:app", "--host", host, "--port", str(API_PORT)],
+        [sys.executable, "-m", "uvicorn", "app.asgi:app", "--host", host, "--port", str(PORT)],
         cwd=str(ROOT),
         env=env,
         stdout=subprocess.DEVNULL,
@@ -76,19 +68,17 @@ def test_miniprogram_message_center_lists_only_confirmed_pushes() -> None:
     )
     try:
         for _ in range(60):
-            if _port_open(host, API_PORT):
+            if up(host, PORT):
                 break
             time.sleep(0.5)
-        assert _port_open(host, API_PORT), "api server did not start"
-        node_env = dict(env)
-        node_env.update(
-            {
-                "MATCH_BASE_URL": base_url,
-                "MATCH_WS": ws_endpoint,
-                "MATCH_ORG_ID": str(scenario.org_id),
-                "MATCH_DEMAND_ID": str(scenario.demand_id),
-                "MATCH_SHOTS": str(ROOT / "docs" / "evidence"),
-            }
+        assert up(host, PORT), "api server did not start"
+        node_env = dict(
+            env,
+            MATCH_BASE_URL=f"http://{host}:{PORT}",
+            MATCH_WS=ws,
+            MATCH_ORG_ID=str(scenario.org_id),
+            MATCH_DEMAND_ID=str(scenario.demand_id),
+            MATCH_SHOTS=str(SHOTS),
         )
         proc = subprocess.run(
             ["node", str(ROOT / "tools" / "e2e" / "miniprogram-messages.mjs")],
@@ -100,11 +90,11 @@ def test_miniprogram_message_center_lists_only_confirmed_pushes() -> None:
             timeout=300,
         )
         print(proc.stdout)
-        print(proc.stderr) if proc.returncode != 0 else None
         assert proc.returncode == 0, proc.stderr
         assert "RESULT: 4/4 automator checks passed" in proc.stdout
-        for name in ("ac2-before-confirm.png", "ac2-after-confirm.png"):
-            assert (ROOT / "docs" / "evidence" / name).stat().st_size > 0
+        assert all(
+            (SHOTS / n).stat().st_size > 0 for n in ("ac2-before-confirm.png", "ac2-after-confirm.png")
+        )
     finally:
         server.terminate()
         server.wait(timeout=20)
