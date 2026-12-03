@@ -71,6 +71,14 @@ python -m pytest tests\e2e -q -m e2e
 
 用例会重建 e2e schema、跑迁移、灌合成数据、按需调用 `cli.bat auto --auto-port 9420` 打开 `miniapp/`、起临时 uvicorn、用 automator 断言“确认前 0 条 / 确认后 2 条”，并把截图写入 `docs/evidence/`。未设置 `MATCH_E2E_MINIPROGRAM=1` 时该用例跳过，默认测试集仍为 30 个用例。
 
+## 离线自检（无数据库、无网络）
+
+```powershell
+python scripts\selfcheck_matching.py
+```
+
+脚本在内存里构造 8 家企业，直接调用 `matching` 的纯函数打印 `excluded` 与分数，再用 SQLite 内存库验证 `adoption_rate`：approved 但未通知的推荐不计入 adopted。输出与退出码见 `docs/checks/11-offline.log`。
+
 ## 证据
 
 `docs/checks/` 下是逐条命令的真实输出与退出码，`docs/evidence/` 是小程序消息中心的确认前后截图，`docs/checks/README.md` 给出命令、退出码与验收项对应关系。

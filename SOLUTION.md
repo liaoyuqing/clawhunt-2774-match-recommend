@@ -1,7 +1,7 @@
 # 会员空间平台·闭环三：需求匹配推荐与复核推送
 
 ## 一、核心实现代码
-### 1.1 `app/services/matching.py` 1-163 行原文
+### 1.1 matching.py 1-163 行
 ```python
 """Deterministic demand to supplier matcher with explicit exclusion rules."""
 
@@ -165,15 +165,13 @@ def refresh_recommendations(session: Session, demand: Demand, settings: Settings
         retained_approved=retained,
         min_score=settings.min_score,
         excluded=excluded,
-    )
-```
+    )```
 `list_for_demand`(166-182) 按分数降序取 top N。
 
 ### 1.2 推送与采纳率
-`push.py:35-69`：`find_message` 去重 → 无联系人返回 None → 落 `MiniMessage(status="sent")` → 写 `notified_at`；正文由 `build_content`（26-32 行）拼标题、方向、分数与理由。
-`metrics.py:51-57`：`total == 0` → `None` 与 `"0/0"`；否则 `round(adopted / total, 4)` 与 `Fraction` 约分，`adopted` 需 `approved` 且已通知。
+`push.py:35-69` 去重后落 `mini_messages` 并写 `notified_at`；`metrics.py:27-34` 的 `rate_of` 做 `round` + `Fraction`，`adopted` 需 `approved` 且 `notified_at` 非空。
 
-## 二、4 条 AC 的测试原文（依次为 ac1/ac2/ac3/ac4 用例）
+## 二、AC 用例节选
 ```python
 async def test_ac1_refresh_excludes_publisher_and_left_member(client, scenario):
     p = await refresh(client, scenario)
@@ -196,32 +194,33 @@ async def test_ac4_rate_equals_constructed_expectation(client, scenario):
 ```
 
 ## 三、验收对照表
-| AC | 做法 | 验证位置与输入 | 可数判据 | 边界补 3 条 | 反向对照 | 证据 |
+| AC | 做法 | 验证输入 | 可数判据 | 边界补 3 条 | 反向对照 | 证据 |
 |---|---|---|---|---|---|---|
-| AC1 | 六规则按序排除计 `excluded` | refresh + `X-Org-Id` | `excluded={publisher_self:1,left_member:1,below_min_score:3}`、3 家、`[100,92,84]` | 缺摘要/软删/异站点各 1 | 恢复会籍→5 家 | `03`、`07` |
-| AC2 | 确认才 `deliver` 落库写 `notified_at` | pytest + automator | 前 0 条 → 2 家各 1 → 页面 2 条 | 重复 409、403、404、回滚 | 刷新不重推 | `10-automator.log` |
-| AC3 | 原因写 `reject_reason` 并落事件表 | reject 带原因 | 三处同值、`rejected` | 空白/501 字 422、二次 409 | 通过后再驳回 409 | `03`、`07` |
-| AC4 | count 聚合 + `round` + `Fraction` | adoption-rate | `total=3`、`adopted=2`、`0.6667`、`2/3` | 确认前 0.0；空域 `null`+`0/0` | 软删后 1.0 | `03`、`07` |
+| AC1 | 六规则按序排除 | refresh | `excluded={publisher_self:1,left_member:1,below_min_score:3}`、`[100,92,84]` | 缺摘要/软删/异站点各 1 | 恢复会籍 5 家 | `03`、`07` |
+| AC2 | 确认才落库写 `notified_at` | pytest+automator | 0 → 2 家各 1 → 页面 2 条 | 409/403/404/回滚 | 刷新不重推 | `03`、`10` |
+| AC3 | 原因写 `reject_reason` + 事件 | reject | 三处同值、`rejected` | 空白/501 字 422、二次 409 | 通过后驳回 409 | `03`、`07` |
+| AC4 | 采纳=approved∧notified；总数=未软删 | adoption-rate | `total=3`、`adopted=2`、`0.6667`、`2/3` | 确认前 0.0；空域 `null`/`0/0`；落库失败不计 | 软删后 1.0 | `03`、`07`、`11` |
 
 ## 四、交付物清单
-- 后端 `app/services/{matching,push,metrics}.py`、`app/api/{match,mini,metrics}.py`、迁移 `0001_init_match_core.py`、`app/demo/scenario.py`、`seed_candidates.py`。
+- 后端 `app/services/{matching,push,metrics}.py`、`app/api/{match,mini,metrics}.py`、`0001_init_match_core.py`、`scenario.py`、`seed_candidates.py`、`selfcheck_matching.py`。
 - 用例 `tests/test_ac{1,2,3,4}_*.py`(7/6/6/6)、`test_contract.py`(3)、`test_migrations.py`(2)、`tests/e2e/…`(1)。
-- 小程序 `miniapp/`、`tools/e2e/miniprogram-messages.mjs`；接口 refresh、列表、approve、reject、详情、events、`/api/mini/messages`、`adoption-rate`。
+- 小程序 `miniapp/`、`tools/e2e/miniprogram-messages.mjs`；接口 refresh/列表/approve/reject/详情/events/`/api/mini/messages`/`adoption-rate`。
 
 ## 五、Contract
 ### 5.1 依赖与运行环境
-- Python 3.11.9、PostgreSQL 16、Node 26.13.1、微信开发者工具 + miniprogram-automator 0.13.0；fastapi 0.115.6、SQLAlchemy 2.0.36、psycopg 3.2.3、alembic 1.14.0、pytest 8.4.2、pytest-asyncio 1.5.0、httpx 0.27.2。
-- `MATCH_DB_URL`（必填）、`MATCH_DB_SCHEMA`（默认 `match2774`）,`MATCH_MIN_SCORE`（默认 60）。
-### 5.2 逐条复现（建表→造数→测试→小程序）
+- Python 3.11.9、PostgreSQL 16、Node 26.13.1、微信开发者工具、miniprogram-automator 0.13.0；fastapi 0.115.6、SQLAlchemy 2.0.36、psycopg 3.2.3、pytest 8.4.2。
+- `MATCH_DB_URL` 必填、`MATCH_DB_SCHEMA`（默认 `match2774`）、`MATCH_MIN_SCORE`（默认 60）。
+### 5.2 复现步骤
 1. `pip install -r requirements.txt -r requirements-dev.txt` → 0。
-2. `python -m alembic upgrade head` → 0：`alembic/env.py:36` 调 `ensure_schema`，`app/db.py:32-34` 先建 schema，再建 5 表 + 2 个部分唯一索引。
-3. `python scripts/seed_candidates.py --reset` → 0；`python -m pytest` → 0（`30 passed`）。
-4. `npm install --prefix tools` → 0；`cli.bat auto --project miniapp --auto-port 9420` → 0；`MATCH_E2E_MINIPROGRAM=1 pytest tests/e2e -m e2e -s` → 0（`4/4`）。
-5. `mypy` → 0（35 文件）；`ruff check`/`ruff format --check` → 0；`build` → 0；`report_ac_states.py` → 0（17/17）。
-### 5.3 实测
-30 passed、e2e 1 passed（4/4）、mypy 0 错、ruff 0、17/17。
+2. `python -m alembic upgrade head` → 0：`app/db.py:32-34` 建 schema、5 表、部分唯一索引。
+3. `seed_candidates.py --reset` → 0；`pytest` → 0（30 passed）。
+4. `npm install --prefix tools` → 0；`cli.bat auto --project miniapp --auto-port 9420` → 0；`MATCH_E2E_MINIPROGRAM=1 pytest tests/e2e -m e2e -s` → 0（4/4）。
+5. `mypy`（35 文件）、`ruff check`、`ruff format --check`、`build`、`report_ac_states.py`（17/17）→ 0。
+6. `python scripts/selfcheck_matching.py` → 0：不连数据库/网络/IDE，输出 `excluded={'below_min_score': 3, 'left_member': 1, 'publisher_self': 1}`、`recommended=['演示企业一', '演示企业二', '演示企业三']`、`adopted=2 total=3 rate=0.6667 fraction=2/3`、`sqlite_scope total=3 adopted=1 rate=0.3333`、`RESULT: offline self-check passed`（`11`）。
+实测：30 passed、e2e 4/4、mypy 0、ruff 0、17/17、离线 0。
 
 ## 六、边界、坑与安全
-- **automator 已真跑**：连本机开发者工具自动化端口（`MATCH_WS` 注入）驱动 `miniapp`，确认前 0 条、approve 后 2 条；证据 `10-automator.log`、`docs/evidence/ac2-*.png`。
-- **消息文本安全**：标题/正文由后端常量模板与受控字段（标题、方向、分值、`score_company` 生成的理由）拼成纯文本，小程序 `{{item.title}}` 文本渲染，无 HTML/模板注入面。
-- 外部通道未接，落库即 `status=sent`；空域 `null`+`0/0`；`deliver` 先查再插并由唯一索引防重。
+- **automator 已真跑**：`MATCH_WS` 注入开发者工具自动化端口驱动 `miniapp`，0→2 条；证据 `10`、`ac2-*.png`。
+- **文本安全**：标题/正文由常量模板与受控字段拼成纯文本，`{{item.title}}` 渲染，无注入面。
+- **状态转移与幂等**：`approve` 单事务内 `approved`→`reviewed_at`→插 2 条 `mini_messages`→`notified_at` 全成才 `commit`，中途失败整批回滚；`find_message` + `uq_mini_messages_live_recommendation` 双重防重，重复确认 409，刷新只改 pending 分数；软删 pending 不进分母。
+- 外部通道未接，落库即 `status=sent`；空域 `null`/`0/0`。

@@ -4,12 +4,10 @@
   - wheel
 * Getting build dependencies for sdist...
 running egg_info
-creating clawhunt_2774_match_recommend.egg-info
 writing clawhunt_2774_match_recommend.egg-info\PKG-INFO
 writing dependency_links to clawhunt_2774_match_recommend.egg-info\dependency_links.txt
 writing requirements to clawhunt_2774_match_recommend.egg-info\requires.txt
 writing top-level names to clawhunt_2774_match_recommend.egg-info\top_level.txt
-writing manifest file 'clawhunt_2774_match_recommend.egg-info\SOURCES.txt'
 reading manifest file 'clawhunt_2774_match_recommend.egg-info\SOURCES.txt'
 writing manifest file 'clawhunt_2774_match_recommend.egg-info\SOURCES.txt'
 * Installed build dependency versions:
@@ -155,7 +153,7 @@ running install_egg_info
 Copying clawhunt_2774_match_recommend.egg-info to build\bdist.win-amd64\wheel\.\clawhunt_2774_match_recommend-0.1.0-py3.11.egg-info
 running install_scripts
 creating build\bdist.win-amd64\wheel\clawhunt_2774_match_recommend-0.1.0.dist-info\WHEEL
-creating 'E:\\AI接单\\Clawhunt-4\\delivery\\work\\2774\\repo\\dist\\.tmp-_qj1kxou\\clawhunt_2774_match_recommend-0.1.0-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+creating 'E:\\AI接单\\Clawhunt-4\\delivery\\work\\2774\\repo\\dist\\.tmp-5f8p3pxi\\clawhunt_2774_match_recommend-0.1.0-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
 adding 'app/__init__.py'
 adding 'app/asgi.py'
 adding 'app/config.py'

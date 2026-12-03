@@ -24,6 +24,14 @@ class AdoptionRatePayload(TypedDict):
     formula: str
 
 
+def rate_of(adopted: int, total: int) -> tuple[float | None, str]:
+    """Pure adoption-rate math shared by the API and the offline self-check."""
+    if total == 0:
+        return None, "0/0"
+    reduced = Fraction(adopted, total)
+    return round(adopted / total, 4), f"{reduced.numerator}/{reduced.denominator}"
+
+
 def adoption_rate(
     session: Session, org_id: uuid.UUID, demand_id: uuid.UUID | None = None
 ) -> AdoptionRatePayload:
@@ -48,13 +56,7 @@ def adoption_rate(
         or 0
     )
 
-    if total == 0:
-        rate: float | None = None
-        fraction_text = "0/0"
-    else:
-        rate = round(adopted / total, 4)
-        reduced = Fraction(adopted, total)
-        fraction_text = f"{reduced.numerator}/{reduced.denominator}"
+    rate, fraction_text = rate_of(adopted, total)
 
     return {
         "org_id": org_id,
