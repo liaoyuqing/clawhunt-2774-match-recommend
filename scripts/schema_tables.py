@@ -23,7 +23,8 @@ def main() -> int:
     print(f"schema={settings.db_schema}")
     print(f"tables={len(tables)}")
     for name in tables:
-        indexes = sorted(i["name"] for i in inspector.get_indexes(name, schema=settings.db_schema))
+        names = [str(i["name"]) for i in inspector.get_indexes(name, schema=settings.db_schema) if i["name"]]
+        indexes = sorted(names)
         print(f"table {name} indexes={indexes}")
     engine.dispose()
     return 0

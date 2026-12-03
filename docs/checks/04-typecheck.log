@@ -1,2 +1,3 @@
-Success: no issues found in 32 source files
+# python -m mypy app scripts tests
+Success: no issues found in 33 source files
 EXIT=0

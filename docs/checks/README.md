@@ -8,7 +8,7 @@
 | `01-install.log` | `python -m pip install -r requirements.txt -r requirements-dev.txt` | 0 | 依赖与运行环境 |
 | `02-alembic-upgrade.log` | `MATCH_DB_SCHEMA=match2774_cli python -m alembic upgrade head`、`alembic current`、`python scripts/schema_tables.py` | 0 | 迁移可重复执行，6 张表与索引齐全 |
 | `03-pytest.log` | `python -m pytest -v` | 0 | AC1–AC4 全部用例，30 passed |
-| `04-typecheck.log` | `python -m mypy app scripts tests` | 0 | 类型检查，32 个源文件无问题 |
+| `04-typecheck.log` | `python -m mypy app scripts tests` | 0 | 类型检查，33 个源文件无问题 |
 | `05-lint.log` | `python -m ruff check .`、`python -m ruff format --check .` | 0 | 静态检查与格式 |
 | `06-build.log` | `python -m build` | 0 | 构建出 sdist 与 wheel |
 | `07-ac-states.log` | `python scripts/report_ac_states.py` | 0 | 端到端 AC 状态：17/17 通过 |

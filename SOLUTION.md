@@ -57,7 +57,7 @@
 1. `python -m pip install -r requirements.txt -r requirements-dev.txt` → 0（`01-install.log`）。
 2. `MATCH_DB_SCHEMA=match2774_cli python -m alembic upgrade head` → 0；`alembic current` 显示 `0001_init_match_core (head)`；`scripts/schema_tables.py` 输出 6 张表且含三个关键索引（`02-alembic-upgrade.log`）。
 3. `python -m pytest -v` → 0，`30 passed in 52.61s`（`03-pytest.log`）。
-4. `python -m mypy app scripts tests` → 0，`Success: no issues found in 32 source files`（`04-typecheck.log`）。
+4. `python -m mypy app scripts tests` → 0，`Success: no issues found in 33 source files`（`04-typecheck.log`）。
 5. `python -m ruff check .` → 0 与 `python -m ruff format --check .` → 0（`05-lint.log`）。
 6. `python -m build` → 0，wheel 19585 字节、sdist 20005 字节（`06-build.log`）。
 7. `python scripts/report_ac_states.py` → 0，末行 `RESULT: 17/17 checks passed`（`07-ac-states.log`）。
