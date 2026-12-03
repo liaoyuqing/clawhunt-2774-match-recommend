@@ -1,0 +1,189 @@
+* Creating isolated environment: venv+pip...
+* Installing packages in isolated environment:
+  - setuptools>=68
+  - wheel
+* Getting build dependencies for sdist...
+running egg_info
+creating clawhunt_2774_match_recommend.egg-info
+writing clawhunt_2774_match_recommend.egg-info\PKG-INFO
+writing dependency_links to clawhunt_2774_match_recommend.egg-info\dependency_links.txt
+writing requirements to clawhunt_2774_match_recommend.egg-info\requires.txt
+writing top-level names to clawhunt_2774_match_recommend.egg-info\top_level.txt
+writing manifest file 'clawhunt_2774_match_recommend.egg-info\SOURCES.txt'
+reading manifest file 'clawhunt_2774_match_recommend.egg-info\SOURCES.txt'
+writing manifest file 'clawhunt_2774_match_recommend.egg-info\SOURCES.txt'
+* Installed build dependency versions:
+  - setuptools==84.2.1
+  - wheel==0.48.0
+* Building sdist...
+running sdist
+running egg_info
+writing clawhunt_2774_match_recommend.egg-info\PKG-INFO
+writing dependency_links to clawhunt_2774_match_recommend.egg-info\dependency_links.txt
+writing requirements to clawhunt_2774_match_recommend.egg-info\requires.txt
+writing top-level names to clawhunt_2774_match_recommend.egg-info\top_level.txt
+reading manifest file 'clawhunt_2774_match_recommend.egg-info\SOURCES.txt'
+writing manifest file 'clawhunt_2774_match_recommend.egg-info\SOURCES.txt'
+warning: sdist: standard file not found: should have one of README, README.rst, README.txt, README.md
+
+running check
+creating clawhunt_2774_match_recommend-0.1.0
+creating clawhunt_2774_match_recommend-0.1.0\app
+creating clawhunt_2774_match_recommend-0.1.0\app\api
+creating clawhunt_2774_match_recommend-0.1.0\app\demo
+creating clawhunt_2774_match_recommend-0.1.0\app\services
+creating clawhunt_2774_match_recommend-0.1.0\clawhunt_2774_match_recommend.egg-info
+creating clawhunt_2774_match_recommend-0.1.0\tests
+copying files to clawhunt_2774_match_recommend-0.1.0...
+copying pyproject.toml -> clawhunt_2774_match_recommend-0.1.0
+copying app\__init__.py -> clawhunt_2774_match_recommend-0.1.0\app
+copying app\asgi.py -> clawhunt_2774_match_recommend-0.1.0\app
+copying app\config.py -> clawhunt_2774_match_recommend-0.1.0\app
+copying app\db.py -> clawhunt_2774_match_recommend-0.1.0\app
+copying app\errors.py -> clawhunt_2774_match_recommend-0.1.0\app
+copying app\main.py -> clawhunt_2774_match_recommend-0.1.0\app
+copying app\models.py -> clawhunt_2774_match_recommend-0.1.0\app
+copying app\schemas.py -> clawhunt_2774_match_recommend-0.1.0\app
+copying app\security.py -> clawhunt_2774_match_recommend-0.1.0\app
+copying app\api\__init__.py -> clawhunt_2774_match_recommend-0.1.0\app\api
+copying app\api\deps.py -> clawhunt_2774_match_recommend-0.1.0\app\api
+copying app\api\match.py -> clawhunt_2774_match_recommend-0.1.0\app\api
+copying app\api\metrics.py -> clawhunt_2774_match_recommend-0.1.0\app\api
+copying app\api\mini.py -> clawhunt_2774_match_recommend-0.1.0\app\api
+copying app\demo\__init__.py -> clawhunt_2774_match_recommend-0.1.0\app\demo
+copying app\demo\scenario.py -> clawhunt_2774_match_recommend-0.1.0\app\demo
+copying app\services\__init__.py -> clawhunt_2774_match_recommend-0.1.0\app\services
+copying app\services\matching.py -> clawhunt_2774_match_recommend-0.1.0\app\services
+copying app\services\metrics.py -> clawhunt_2774_match_recommend-0.1.0\app\services
+copying app\services\push.py -> clawhunt_2774_match_recommend-0.1.0\app\services
+copying app\services\review.py -> clawhunt_2774_match_recommend-0.1.0\app\services
+copying clawhunt_2774_match_recommend.egg-info\PKG-INFO -> clawhunt_2774_match_recommend-0.1.0\clawhunt_2774_match_recommend.egg-info
+copying clawhunt_2774_match_recommend.egg-info\SOURCES.txt -> clawhunt_2774_match_recommend-0.1.0\clawhunt_2774_match_recommend.egg-info
+copying clawhunt_2774_match_recommend.egg-info\dependency_links.txt -> clawhunt_2774_match_recommend-0.1.0\clawhunt_2774_match_recommend.egg-info
+copying clawhunt_2774_match_recommend.egg-info\requires.txt -> clawhunt_2774_match_recommend-0.1.0\clawhunt_2774_match_recommend.egg-info
+copying clawhunt_2774_match_recommend.egg-info\top_level.txt -> clawhunt_2774_match_recommend-0.1.0\clawhunt_2774_match_recommend.egg-info
+copying tests\test_ac1_exclusion.py -> clawhunt_2774_match_recommend-0.1.0\tests
+copying tests\test_ac2_push.py -> clawhunt_2774_match_recommend-0.1.0\tests
+copying tests\test_ac3_reject_reason.py -> clawhunt_2774_match_recommend-0.1.0\tests
+copying tests\test_ac4_adoption_rate.py -> clawhunt_2774_match_recommend-0.1.0\tests
+copying tests\test_contract.py -> clawhunt_2774_match_recommend-0.1.0\tests
+copying tests\test_migrations.py -> clawhunt_2774_match_recommend-0.1.0\tests
+Writing clawhunt_2774_match_recommend-0.1.0\setup.cfg
+Creating tar archive
+removing 'clawhunt_2774_match_recommend-0.1.0' (and everything under it)
+* Building wheel from sdist
+* Creating isolated environment: venv+pip...
+* Installing packages in isolated environment:
+  - setuptools>=68
+  - wheel
+* Getting build dependencies for wheel...
+running egg_info
+writing clawhunt_2774_match_recommend.egg-info\PKG-INFO
+writing dependency_links to clawhunt_2774_match_recommend.egg-info\dependency_links.txt
+writing requirements to clawhunt_2774_match_recommend.egg-info\requires.txt
+writing top-level names to clawhunt_2774_match_recommend.egg-info\top_level.txt
+reading manifest file 'clawhunt_2774_match_recommend.egg-info\SOURCES.txt'
+writing manifest file 'clawhunt_2774_match_recommend.egg-info\SOURCES.txt'
+* Installed build dependency versions:
+  - setuptools==84.2.1
+  - wheel==0.48.0
+* Building wheel...
+running bdist_wheel
+running build
+running build_py
+creating build\lib\app
+copying app\asgi.py -> build\lib\app
+copying app\config.py -> build\lib\app
+copying app\db.py -> build\lib\app
+copying app\errors.py -> build\lib\app
+copying app\main.py -> build\lib\app
+copying app\models.py -> build\lib\app
+copying app\schemas.py -> build\lib\app
+copying app\security.py -> build\lib\app
+copying app\__init__.py -> build\lib\app
+creating build\lib\app\api
+copying app\api\deps.py -> build\lib\app\api
+copying app\api\match.py -> build\lib\app\api
+copying app\api\metrics.py -> build\lib\app\api
+copying app\api\mini.py -> build\lib\app\api
+copying app\api\__init__.py -> build\lib\app\api
+creating build\lib\app\demo
+copying app\demo\scenario.py -> build\lib\app\demo
+copying app\demo\__init__.py -> build\lib\app\demo
+creating build\lib\app\services
+copying app\services\matching.py -> build\lib\app\services
+copying app\services\metrics.py -> build\lib\app\services
+copying app\services\push.py -> build\lib\app\services
+copying app\services\review.py -> build\lib\app\services
+copying app\services\__init__.py -> build\lib\app\services
+running egg_info
+writing clawhunt_2774_match_recommend.egg-info\PKG-INFO
+writing dependency_links to clawhunt_2774_match_recommend.egg-info\dependency_links.txt
+writing requirements to clawhunt_2774_match_recommend.egg-info\requires.txt
+writing top-level names to clawhunt_2774_match_recommend.egg-info\top_level.txt
+reading manifest file 'clawhunt_2774_match_recommend.egg-info\SOURCES.txt'
+writing manifest file 'clawhunt_2774_match_recommend.egg-info\SOURCES.txt'
+installing to build\bdist.win-amd64\wheel
+running install
+running install_lib
+creating build\bdist.win-amd64\wheel
+creating build\bdist.win-amd64\wheel\app
+creating build\bdist.win-amd64\wheel\app\api
+copying build\lib\app\api\deps.py -> build\bdist.win-amd64\wheel\.\app\api
+copying build\lib\app\api\match.py -> build\bdist.win-amd64\wheel\.\app\api
+copying build\lib\app\api\metrics.py -> build\bdist.win-amd64\wheel\.\app\api
+copying build\lib\app\api\mini.py -> build\bdist.win-amd64\wheel\.\app\api
+copying build\lib\app\api\__init__.py -> build\bdist.win-amd64\wheel\.\app\api
+copying build\lib\app\asgi.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\config.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\db.py -> build\bdist.win-amd64\wheel\.\app
+creating build\bdist.win-amd64\wheel\app\demo
+copying build\lib\app\demo\scenario.py -> build\bdist.win-amd64\wheel\.\app\demo
+copying build\lib\app\demo\__init__.py -> build\bdist.win-amd64\wheel\.\app\demo
+copying build\lib\app\errors.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\main.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\models.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\schemas.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\security.py -> build\bdist.win-amd64\wheel\.\app
+creating build\bdist.win-amd64\wheel\app\services
+copying build\lib\app\services\matching.py -> build\bdist.win-amd64\wheel\.\app\services
+copying build\lib\app\services\metrics.py -> build\bdist.win-amd64\wheel\.\app\services
+copying build\lib\app\services\push.py -> build\bdist.win-amd64\wheel\.\app\services
+copying build\lib\app\services\review.py -> build\bdist.win-amd64\wheel\.\app\services
+copying build\lib\app\services\__init__.py -> build\bdist.win-amd64\wheel\.\app\services
+copying build\lib\app\__init__.py -> build\bdist.win-amd64\wheel\.\app
+running install_egg_info
+Copying clawhunt_2774_match_recommend.egg-info to build\bdist.win-amd64\wheel\.\clawhunt_2774_match_recommend-0.1.0-py3.11.egg-info
+running install_scripts
+creating build\bdist.win-amd64\wheel\clawhunt_2774_match_recommend-0.1.0.dist-info\WHEEL
+creating 'E:\\AI接单\\Clawhunt-4\\delivery\\work\\2774\\repo\\dist\\.tmp-zh2p4ih1\\clawhunt_2774_match_recommend-0.1.0-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+adding 'app/__init__.py'
+adding 'app/asgi.py'
+adding 'app/config.py'
+adding 'app/db.py'
+adding 'app/errors.py'
+adding 'app/main.py'
+adding 'app/models.py'
+adding 'app/schemas.py'
+adding 'app/security.py'
+adding 'app/api/__init__.py'
+adding 'app/api/deps.py'
+adding 'app/api/match.py'
+adding 'app/api/metrics.py'
+adding 'app/api/mini.py'
+adding 'app/demo/__init__.py'
+adding 'app/demo/scenario.py'
+adding 'app/services/__init__.py'
+adding 'app/services/matching.py'
+adding 'app/services/metrics.py'
+adding 'app/services/push.py'
+adding 'app/services/review.py'
+adding 'clawhunt_2774_match_recommend-0.1.0.dist-info/METADATA'
+adding 'clawhunt_2774_match_recommend-0.1.0.dist-info/WHEEL'
+adding 'clawhunt_2774_match_recommend-0.1.0.dist-info/top_level.txt'
+adding 'clawhunt_2774_match_recommend-0.1.0.dist-info/RECORD'
+removing build\bdist.win-amd64\wheel
+Successfully built clawhunt_2774_match_recommend-0.1.0.tar.gz and clawhunt_2774_match_recommend-0.1.0-py3-none-any.whl
+EXIT=0
+clawhunt_2774_match_recommend-0.1.0-py3-none-any.whl 19585
+clawhunt_2774_match_recommend-0.1.0.tar.gz 20005

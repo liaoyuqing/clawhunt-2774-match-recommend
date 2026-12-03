@@ -1,0 +1,45 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.3.4, pluggy-1.7.0 -- C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+metadata: {'Python': '3.11.9', 'Platform': 'Windows-10-10.0.26300-SP0', 'Packages': {'pytest': '8.3.4', 'pluggy': '1.7.0'}, 'Plugins': {'hypothesis': '6.170.27', 'asyncio': '1.5.0', 'cov': '6.0.0', 'html': '4.2.0', 'metadata': '3.1.1', 'playwright': '0.10.0', 'anyio': '4.15.1', 'hydra-core': '1.3.2', 'typeguard': '4.5.2'}, 'JAVA_HOME': 'D:\\dev\\jdk-17.0.20+8'}
+rootdir: E:\AI接单\Clawhunt-4\delivery\work\2774\repo
+configfile: pyproject.toml
+testpaths: tests
+plugins: hypothesis-6.170.27, asyncio-1.5.0, cov-6.0.0, html-4.2.0, metadata-3.1.1, playwright-0.10.0, anyio-4.15.1, hydra-core-1.3.2, typeguard-4.5.2
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 30 items
+
+tests/test_ac1_exclusion.py::test_ac1_refresh_excludes_publisher_and_left_member PASSED [  3%]
+tests/test_ac1_exclusion.py::test_ac1_boundary_incomplete_capability_card_excluded PASSED [  6%]
+tests/test_ac1_exclusion.py::test_ac1_boundary_soft_deleted_candidate_excluded PASSED [ 10%]
+tests/test_ac1_exclusion.py::test_ac1_boundary_other_site_candidate_excluded PASSED [ 13%]
+tests/test_ac1_exclusion.py::test_ac1_boundary_foreign_org_header_is_not_visible PASSED [ 16%]
+tests/test_ac1_exclusion.py::test_ac1_boundary_missing_org_header_rejected PASSED [ 20%]
+tests/test_ac1_exclusion.py::test_ac1_reverse_control_exclusions_follow_state_not_fixture PASSED [ 23%]
+tests/test_ac2_push.py::test_ac2_no_message_before_confirmation PASSED   [ 26%]
+tests/test_ac2_push.py::test_ac2_two_confirmed_companies_each_receive_one_push PASSED [ 30%]
+tests/test_ac2_push.py::test_ac2_boundary_reconfirm_conflicts_without_duplicate PASSED [ 33%]
+tests/test_ac2_push.py::test_ac2_boundary_role_and_tenant_guard PASSED   [ 36%]
+tests/test_ac2_push.py::test_ac2_boundary_batch_confirmation_is_atomic PASSED [ 40%]
+tests/test_ac2_push.py::test_ac2_reverse_control_refresh_does_not_repush PASSED [ 43%]
+tests/test_ac3_reject_reason.py::test_ac3_reject_reason_recorded PASSED  [ 46%]
+tests/test_ac3_reject_reason.py::test_ac3_boundary_blank_reason_rejected PASSED [ 50%]
+tests/test_ac3_reject_reason.py::test_ac3_boundary_reason_too_long_rejected PASSED [ 53%]
+tests/test_ac3_reject_reason.py::test_ac3_boundary_missing_reason_field_rejected PASSED [ 56%]
+tests/test_ac3_reject_reason.py::test_ac3_boundary_second_reject_conflicts PASSED [ 60%]
+tests/test_ac3_reject_reason.py::test_ac3_reverse_control_approved_cannot_be_rejected PASSED [ 63%]
+tests/test_ac4_adoption_rate.py::test_ac4_rate_equals_constructed_expectation PASSED [ 66%]
+tests/test_ac4_adoption_rate.py::test_ac4_boundary_pending_rows_lower_the_rate PASSED [ 70%]
+tests/test_ac4_adoption_rate.py::test_ac4_boundary_empty_scope_has_no_rate PASSED [ 73%]
+tests/test_ac4_adoption_rate.py::test_ac4_boundary_org_scope_is_isolated PASSED [ 76%]
+tests/test_ac4_adoption_rate.py::test_ac4_reverse_control_soft_delete_leaves_the_denominator PASSED [ 80%]
+tests/test_ac4_adoption_rate.py::test_ac4_reverse_control_repeated_refresh_keeps_denominator PASSED [ 83%]
+tests/test_contract.py::test_openapi_exposes_documented_paths PASSED     [ 86%]
+tests/test_contract.py::test_response_schemas_keep_the_documented_fields PASSED [ 90%]
+tests/test_contract.py::test_health_reports_the_schema PASSED            [ 93%]
+tests/test_migrations.py::test_orm_metadata_matches_migrated_schema PASSED [ 96%]
+tests/test_migrations.py::test_cli_migrations_run_forward_and_back PASSED [100%]
+
+============================= 30 passed in 52.61s =============================
+EXIT=0

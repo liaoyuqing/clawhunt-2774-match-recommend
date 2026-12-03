@@ -1,0 +1,20 @@
+AC  | CHECK | EXPECTED | OBSERVED | RESULT
+AC1 | excluded breakdown | {'publisher_self': 1, 'left_member': 1, 'below_min_score': 3} | {'publisher_self': 1, 'left_member': 1, 'below_min_score': 3} | PASS
+AC1 | recommended count | 3 | 3 | PASS
+AC1 | scores descending | [100, 92, 84] | [100, 92, 84] | PASS
+AC1 | publisher and left member absent | [] | [] | PASS
+AC2 | messages before staff confirmation | {'75e80d10-563e-5995-b4a7-9c384603478a': 0, '93ca8c2a-e279-51ce-8c87-d751c0363ea0': 0, 'a914e86e-44fb-5711-aca0-bf6fdbf42d8e': 0} | {'75e80d10-563e-5995-b4a7-9c384603478a': 0, '93ca8c2a-e279-51ce-8c87-d751c0363ea0': 0, 'a914e86e-44fb-5711-aca0-bf6fdbf42d8e': 0} | PASS
+AC2 | approved count | 2 | 2 | PASS
+AC2 | messages created | 2 | 2 | PASS
+AC2 | each confirmed company has one message | {'75e80d10-563e-5995-b4a7-9c384603478a': 1, '93ca8c2a-e279-51ce-8c87-d751c0363ea0': 1, 'a914e86e-44fb-5711-aca0-bf6fdbf42d8e': 0} | {'75e80d10-563e-5995-b4a7-9c384603478a': 1, '93ca8c2a-e279-51ce-8c87-d751c0363ea0': 1, 'a914e86e-44fb-5711-aca0-bf6fdbf42d8e': 0} | PASS
+AC3 | status after reject | 'rejected' | 'rejected' | PASS
+AC3 | reject reason stored on detail | '本批次已有同类供应商，本次暂不推送' | '本批次已有同类供应商，本次暂不推送' | PASS
+AC3 | reject reason readable after reload | '本批次已有同类供应商，本次暂不推送' | '本批次已有同类供应商，本次暂不推送' | PASS
+AC3 | reject reason visible in workbench list | ['本批次已有同类供应商，本次暂不推送'] | ['本批次已有同类供应商，本次暂不推送'] | PASS
+AC3 | reject audit event | 'reject' | 'reject' | PASS
+AC4 | recommendation_total | 3 | 3 | PASS
+AC4 | recommendation_adopted | 2 | 2 | PASS
+AC4 | adoption_rate | 0.6667 | 0.6667 | PASS
+AC4 | adoption_rate_fraction | '2/3' | '2/3' | PASS
+RESULT: 17/17 checks passed
+EXIT=0

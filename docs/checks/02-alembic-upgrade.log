@@ -1,0 +1,12 @@
+﻿EXIT=0
+0001_init_match_core (head)
+EXIT=0
+schema=match2774_cli
+tables=6
+table alembic_version indexes=[]
+table companies indexes=['ix_companies_direction', 'ix_companies_org_id', 'ix_companies_site_id']
+table demands indexes=['ix_demands_org_id', 'ix_demands_site_id']
+table mini_messages indexes=['ix_mini_messages_org_id', 'ix_mini_messages_site_id', 'uq_mini_messages_live_recommendation']
+table recommendation_events indexes=['ix_recommendation_events_org_id', 'ix_recommendation_events_recommendation_id', 'ix_recommendation_events_site_id']
+table recommendations indexes=['ix_recommendations_demand_score', 'ix_recommendations_org_id', 'ix_recommendations_site_id', 'uq_recommendations_live_pair']
+EXIT=0

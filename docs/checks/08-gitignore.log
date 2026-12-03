@@ -1,0 +1,5 @@
+﻿# tracked files must not include build or dependency output
+tracked_files=59
+no_build_or_dependency_paths_tracked
+git_status_lines=1
+EXIT=0

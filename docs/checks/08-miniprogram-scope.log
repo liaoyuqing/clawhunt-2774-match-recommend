@@ -1,0 +1,5 @@
+﻿# miniprogram-automator probe
+miniprogram-automator 0.13.0
+EXIT=0
+CONNECT_ERROR: Failed connecting to ws://devtools.invalid:9420, check if target project window is opened with automation enabled
+EXIT=2

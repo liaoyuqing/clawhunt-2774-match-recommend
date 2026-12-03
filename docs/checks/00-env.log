@@ -1,0 +1,23 @@
+Python 3.11.9
+EXIT=0
+git version 2.54.0.windows.1
+EXIT=0
+v26.13.1
+EXIT=0
+pip 24.0 from C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\pip (python 3.11)
+EXIT=0
+--- pinned packages ---
+alembic==1.14.0
+build==1.6.1
+fastapi==0.115.6
+httpx==0.27.2
+mypy==1.11.2
+psycopg==3.2.3
+psycopg-binary==3.2.3
+pydantic==2.10.4
+pytest==8.3.4
+pytest-asyncio==1.5.0
+ruff==0.17.6
+SQLAlchemy==2.0.36
+uvicorn==0.34.0
+EXIT=0
