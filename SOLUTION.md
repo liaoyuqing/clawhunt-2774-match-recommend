@@ -49,14 +49,14 @@
 
 ### 3.1 依赖与运行环境
 - Python 3.11.9；PostgreSQL 16.16（pgvector 0.8.7）；Node 26.13.1；git 2.54.0。
-- 运行依赖 fastapi==0.115.6、uvicorn==0.34.0、SQLAlchemy==2.0.36、psycopg[binary]>=3.2,<4、alembic==1.14.0、pydantic==2.10.4；开发依赖 pytest==8.3.4、pytest-asyncio==1.5.0、httpx==0.27.2、mypy==1.11.2、ruff==0.17.6、build==1.6.1。
+- 运行依赖 fastapi==0.115.6、uvicorn==0.34.0、SQLAlchemy==2.0.36、psycopg[binary]>=3.2,<4、alembic==1.14.0、pydantic==2.10.4；开发依赖 pytest==8.4.2、pytest-asyncio==1.5.0、httpx==0.27.2、mypy==1.11.2、ruff==0.17.6、build==1.6.1。
 - 环境变量：`MATCH_DB_URL`（必填）、`MATCH_DB_SCHEMA`（默认 `match2774`，正则 `^[a-z][a-z0-9_]{0,62}$`）、`MATCH_MIN_SCORE`（默认 60）；口令只从环境变量读。
 - 表结构：5 张业务表统一带 `id`(UUID)/`org_id`/`site_id`/`created_at`/`created_by`/`updated_at`/`deleted_at`；金额以分存储（`budget_cents`）；不引入境外 SDK；合成数据不含真实客户名。
 
 ### 3.2 逐条复现步骤（含断言与退出码）
 1. `python -m pip install -r requirements.txt -r requirements-dev.txt` → 0（`01-install.log`）。
 2. `MATCH_DB_SCHEMA=match2774_cli python -m alembic upgrade head` → 0；`alembic current` 显示 `0001_init_match_core (head)`；`scripts/schema_tables.py` 输出 6 张表且含三个关键索引（`02-alembic-upgrade.log`）。
-3. `python -m pytest -v` → 0，`30 passed in 52.61s`（`03-pytest.log`）。
+3. `python -m pytest -v` → 0，`30 passed in 52.57s`（`03-pytest.log`）。
 4. `python -m mypy app scripts tests` → 0，`Success: no issues found in 33 source files`（`04-typecheck.log`）。
 5. `python -m ruff check .` → 0 与 `python -m ruff format --check .` → 0（`05-lint.log`）。
 6. `python -m build` → 0，wheel 19585 字节、sdist 20005 字节（`06-build.log`）。
