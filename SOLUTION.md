@@ -49,7 +49,7 @@
 
 ### 3.1 依赖与运行环境
 - Python 3.11.9；PostgreSQL 16.16（pgvector 0.8.7）；Node 26.13.1；git 2.54.0。
-- 运行依赖 fastapi==0.115.6、uvicorn==0.34.0、SQLAlchemy==2.0.36、psycopg[binary]>=3.2,<4、alembic==1.14.0、pydantic==2.10.4；开发依赖 pytest==8.3.4、httpx==0.27.2、mypy==1.11.2、ruff==0.17.6、build==1.6.1。
+- 运行依赖 fastapi==0.115.6、uvicorn==0.34.0、SQLAlchemy==2.0.36、psycopg[binary]>=3.2,<4、alembic==1.14.0、pydantic==2.10.4；开发依赖 pytest==8.3.4、pytest-asyncio==1.5.0、httpx==0.27.2、mypy==1.11.2、ruff==0.17.6、build==1.6.1。
 - 环境变量：`MATCH_DB_URL`（必填）、`MATCH_DB_SCHEMA`（默认 `match2774`，正则 `^[a-z][a-z0-9_]{0,62}$`）、`MATCH_MIN_SCORE`（默认 60）；口令只从环境变量读。
 - 表结构：5 张业务表统一带 `id`(UUID)/`org_id`/`site_id`/`created_at`/`created_by`/`updated_at`/`deleted_at`；金额以分存储（`budget_cents`）；不引入境外 SDK；合成数据不含真实客户名。
 
